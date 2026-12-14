@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %} 
+<h1 class ="title">Welcome, {{username}}</h1>
+<main class ="main_container">
+    <p>Tools</p>
+
+    <div>
+        <ol>
+            <a href="{{url_for('to_do')}}">To-Do List</a>
+        </ol>
+
+        <ol>
+            <a href="{{url_for('signup')}}">Blogs</a>
+        </ol>
+        
+        <ol>
+            <a href="{{url_for('signup')}}">Image Upload for Notes</a>
+        </ol>
+    </div>
+</main>
+<a href="{{url_for('logout')}}">Logout</a>
+{% endblock %}
