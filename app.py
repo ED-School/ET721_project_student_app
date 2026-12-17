@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 
 import mysql, mysql.connector
 
@@ -84,6 +84,81 @@ def signup():
 @app.route('/todo')
 def to_do():
     return render_template("todo.html")
+
+@app.route("/get_tasks", methods = ["GET"])
+def get_task():
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary = True)
+        cursor.execute("SELECT id, task FROM tasks ORDER BY id")
+        tasks = cursor.fetchall()
+        return jsonify(tasks)
+    except mysql.connector.Error:
+        app.logger.exception("Failed to load tasks")
+        return jsonify({"error": "Unable to load tasks"}), 500
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conn is not None:
+            conn.close()
+
+
+@app.route("/add_task", methods = ["POST"])
+def add_task():
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "A task is required"}), 400
+
+    task = data.get("task")
+    if not isinstance(task, str) or not task.strip():
+        return jsonify({"error": "A non-empty task is required"}), 400
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("INSERT INTO tasks (task) VALUES (%s)", (task.strip(),))
+        conn.commit()
+        return jsonify({"status": "success"}), 201
+    except mysql.connector.Error:
+        app.logger.exception("Failed to add task")
+        return jsonify({"error": "Unable to add task"}), 500
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conn is not None:
+            conn.close()
+
+
+@app.route("/delete_task", methods = ["POST"])
+def delete_task():
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "A valid task id is required"}), 400
+
+    task_id = data.get("id")
+    if isinstance(task_id, bool) or not isinstance(task_id, int) or task_id < 1:
+        return jsonify({"error": "A valid task id is required"}), 400
+
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM tasks WHERE id = %s", (task_id,))
+        conn.commit()
+        return jsonify({"status": "success"})
+    except mysql.connector.Error:
+        app.logger.exception("Failed to delete task")
+        return jsonify({"error": "Unable to delete task"}), 500
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conn is not None:
+            conn.close()
 
 
 if __name__ == '__main__':

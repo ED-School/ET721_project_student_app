@@ -8,10 +8,12 @@ function validatePassword(){
 }
 
 function loadtasks(){
+    const list = document.querySelector("#taskList");
+    if (!list) return;
+
     fetch("/get_tasks")
         .then(response => response.json())
         .then(tasks => {
-            const list = document.querySelector("#taskList");
             list.innerHTML = "";
 
             tasks.forEach(task => {
