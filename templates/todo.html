@@ -9,9 +9,15 @@
 <body>
     <main class="maincontainer">
         <h1>To-Do list by Evan Dong</h1>
+        <a class="dashboard-button" href="{{url_for('dashboard')}}">Back to Dashboard</a>
         <input type="text" id="taskinput" placeholder="Enter a task...">
         <button class="btnaddtask" onclick="addtask()">Add Task</button>
-        
+
+        <section class="task_progress" aria-live="polite">
+            <p id="taskProgress">Loading tasks...</p>
+            <progress id="taskProgressBar" value="0" max="1" aria-label="Task completion progress"></progress>
+        </section>
+
         <ul id="taskList"></ul>
     </main>
 

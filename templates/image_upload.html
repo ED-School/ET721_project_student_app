@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Uploader</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='style.css')}}">
+</head>
+<body>
+    <main class="maincontainer">
+        <h1 class="title">Uploader Image App by Evan Dong</h1>
+        <a class="dashboard-button" href="{{url_for('dashboard')}}">Back to Dashboard</a>
+        <form id="uploadForm">
+            <input type="file" name="image" id="imageInput" accept="image/png,image/jpeg,image/gif" required>
+            <button type="submit" class="btnupload">Upload Image</button>
+        </form>
+
+        <div id="previewContainer" hidden>
+            <h2>Preview</h2>
+            <img id="imagePreview" alt="Selected image preview">
+        </div>
+
+        <p id="message"></p>
+
+        <h2 class="subtitle">Gallery</h2>
+        <div class="gallery">
+            {% for image in images %}
+            <div class="card" id="image-{{image.id}}">
+                <img src="{{ url_for('static', filename='uploads/' ~ image.filename) }}" alt="Uploaded image">
+                <a href="{{url_for('download_image', image_id=image.id)}}">Download</a>
+                <button type="button" class="btndelete" onclick="deleteimage('{{image.id}}')">Delete</button>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+    <script src="{{url_for('static', filename='script.js')}}"></script>
+</body>
+</html>

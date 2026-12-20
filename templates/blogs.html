@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}All Blogs {%endblock%}
+{% block msg %}Evan Dong Blog {%endblock%}
+{%block content%}
+    <a class="dashboard-button" href="{{url_for('dashboard')}}">Back to Dashboard</a>
+    <p><a href="{{url_for('add_blog')}}">Create a blog</a></p>
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash_msg">{{message}}</p>
+        {% endfor %}
+    {% endwith %}
+    {% for blog in blogs %}
+        <article class="blogseparator" id="blog-{{blog.id}}">
+            <h3>{{blog.title}}</h3>
+            <p><strong>By {{blog.username}}</strong></p>
+            <p>{{blog.content}}</p>
+            <p><em>Posted on {{blog.created_at}}</em></p>
+
+            <p>{{blog.like_count}} likes</p>
+            <h4>Comments ({{blog.comment_count}})</h4>
+            {% for comment in blog.comments %}
+                <div class="blog_comment">
+                    <p><strong>{{comment.username}}</strong> <em>{{comment.created_at}}</em></p>
+                    <p>{{comment.content}}</p>
+                </div>
+            {% else %}
+                <p>No comments yet.</p>
+            {% endfor %}
+
+            {% if session.get('user_id') %}
+                <form method="POST" action="{{url_for('set_blog_like', blog_id=blog.id)}}">
+                    <input type="hidden" name="action" value="{{'unlike' if blog.liked_by_user else 'like'}}">
+                    <button type="submit">{{'Unlike' if blog.liked_by_user else 'Like'}}</button>
+                </form>
+                <form method="POST" action="{{url_for('add_blog_comment', blog_id=blog.id)}}">
+                    <label for="comment-{{blog.id}}">Add a comment</label>
+                    <textarea id="comment-{{blog.id}}" name="content" required></textarea>
+                    <button type="submit">Comment</button>
+                </form>
+            {% else %}
+                <p><a href="{{url_for('login')}}">Log in</a> to like or comment.</p>
+            {% endif %}
+        </article>
+    {%endfor%}
+{%endblock%}

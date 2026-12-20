@@ -1,0 +1,11 @@
+{% extends "base.html"%}
+{% block title %}My Blog {%endblock%}
+{% block msg %} Evan Dong Blog {%endblock%}
+{%block content %}
+    <h2 class="subtitle">Create a Blog</h2>
+    <form method="POST" action="{{url_for('add_blog')}}">
+        <input type="text" name="title" placeholder="What is the Blog title? ..." required>
+        <textarea name="content" placeholder="Write your blog..." required>  </textarea>
+        <button type="submit">Submit</button>
+    </form>
+{%endblock%}
